@@ -1,0 +1,34 @@
+# Checks if the number of 0s, 1s, and 2s are equal (0^n 1^n 2^n)
+input: '001122'
+blank: ' '
+start state: replace_0
+table:
+
+  # 1. Find the first unread 0, change it to X, then look for 1
+  replace_0:
+    0: {write: X, R: find_1}
+    Y: R                   # Skip marked 1s on new cycles
+    ' ': {L: check_empty}  # No more 0s left, verify 1s and 2s
+
+  # 2. Move right to find the first unmarked 1, change it to Y, then look for 2
+  find_1:
+    [0, Y]: R
+    1: {write: Y, R: find_2}
+
+  # 3. Move right to find the first unmarked 2, change it to Z, then head back
+  find_2:
+    [1, Z]: R
+    2: {write: Z, L: go_back}
+
+  # 4. Move left until reaching the last marked X, then move right to start over
+  go_back:
+    [0, 1, 2, Y, Z]: L
+    X: {R: replace_0}
+
+  # 5. Verification: Ensure no remaining 1s or 2s are left unmarked
+  check_empty:
+    [Y, Z]: L
+    X: L
+    ' ': {R: accept}       # If everything is balanced, move to accept state
+
+  accept:
